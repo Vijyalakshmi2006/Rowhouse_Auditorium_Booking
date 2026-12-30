@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block content %}
+    <style>.seats{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.seats label{cursor:pointer;text-align:center}.seats input{position:absolute;opacity:0;width:1px}.seats span{display:block;padding:10px 0;background:#dcefe9;border-radius:6px;font-size:clamp(10px,2vw,15px)}input:disabled+span{background:#ddd;color:#777}input:checked+span{background:#12635c;color:white}input:focus-visible+span{outline:2px solid blue}.stage{margin:20px auto;border-top:5px solid #53778c;text-align:center;width:75%;letter-spacing:5px}@media print{header,section,details,.booking,button{display:none}}</style>
+    <section>
+        <h1>Auditorium tickets</h1>
+        100 reserved seats · Choose up to 6 per booking
+    </section>
+    {% if g.user.staff %}<details {% if not shows %}open{% endif %}><summary>+ Schedule a performance</summary><form method="post" action="/show">{{ csrf() }}<label>Show<input required name="title"></label><label>Venue<input required name="venue"></label><label>Starts<input required name="starts" type="datetime-local"></label><button>Add show</button></form></details>{% endif %}
+    {% if current %}<article class="booking"><select aria-label="Performance" onchange="location='/?show='+this.value">{% for s in shows %}<option value="{{ s.id }}" {% if s.id==current.id %}selected{% endif %}>{{ s.title }} · {{ s.starts|replace('T', ' ') }}</option>{% endfor %}</select>
+    <div class="row">
+        <h2>{{ current.venue }}</h2>
+        <span class="pill">{{ 100-taken|length }} available</span>
+    </div>
+    <div class="stage">STAGE</div><form method="post" action="/book/{{ current.id }}">{{ csrf() }}<div class="seats">{% for s in seats %}<label><input type="checkbox"
+                                                                                                                                                       name="seat"
+                                                                                                                                                       value="{{ s }}"
+                                                                                                                                                       {% if s in taken %}disabled{% endif %}><span>{{ s }}</span></label>{% endfor %}</div>
+    <p id="selection">Grey seats are taken.</p><div class="row"><button type="button" class="ghost" id="pair">Find adjacent pair</button><button {% if current.starts<=now %}disabled{% endif %}>Confirm seats</button></div></form></article>
+<script>
+const boxes=[...document.querySelectorAll('.seats input')],summary=document.getElementById('selection');
+function show(){summary.textContent='Selection · '+boxes.filter(x=>x.checked).map(x=>x.value).join(', ')}
+boxes.forEach(b=>b.onchange=()=>{if(boxes.filter(x=>x.checked).length>6)b.checked=false;show()})
+document.getElementById('pair').onclick=()=>{for(let r=0;r<100;r+=10)for(let c of [4,3,5,2,6,1,7,0,8]){let i=r+c;if(!boxes[i].disabled&&!boxes[i+1].disabled){boxes.forEach((b,k)=>b.checked=k===i||k===i+1);show();return}}summary.textContent='No adjacent pair left.'}
+</script>{% else %}<p>Waiting for the organizer to schedule a performance.</p>{% endif %}
+<h2>My tickets</h2>{% for t in tickets %}<article><small>{{ t.receipt }} · {{ g.user.name }}</small><h2>{{ t.title }} · {{ t.seats }}</h2><p>{{ t.venue }} · {{ t.starts|replace('T', ' ') }}</p><form method="post" action="/cancel/{{ t.receipt }}">{{ csrf() }}<button type="button" onclick="print()">Print tickets</button> {% if t.starts>now %}<button class="danger">Cancel booking</button>{% endif %}</form></article>{% endfor %}
+{% endblock %}

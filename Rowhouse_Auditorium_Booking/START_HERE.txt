@@ -1,0 +1,18 @@
+Rowhouse Auditorium Booking • PUBLIC EDITION
+
+Open the working app in any modern browser
+https://div68143.github.io/sb1-jw5hhy/
+
+Repository
+https://github.com/Div68143/sb1-jw5hhy
+
+GitHub revision
+21b27456e672dd202082fbd8b7b0a15f31e47661
+
+See README.md for usage and local setup. The workflow is in .github/workflows.
+
+The live UI is in web/ and the database handler and schema are in service/.
+For the shared online edition, use the live link above. The hosted service
+accepts browser requests from the official Pages origin. For a separate
+deployment, see service/README.md. Workspace keys are private. Use example
+data for demonstrations. The Python edition uses a separate local database.
